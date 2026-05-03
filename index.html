@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To-Do Tracker</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-1: #eef2ff;
+      --bg-2: #fdf2f8;
+      --card: rgba(255, 255, 255, 0.86);
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --green: #22c55e;
+      --red: #ef4444;
+      --yellow: #f59e0b;
+      --border: rgba(255, 255, 255, 0.75);
+      --shadow: 0 25px 70px rgba(79, 70, 229, 0.18);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, #c7d2fe, transparent 35%),
+        radial-gradient(circle at bottom right, #fbcfe8, transparent 35%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2));
+    }
+
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 35px 18px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .hero-card,
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .hero-card {
+      padding: 34px;
+    }
+
+    .hero-card h1 {
+      margin: 0;
+      font-size: 44px;
+      line-height: 1.05;
+      letter-spacing: -1px;
+    }
+
+    .hero-card p {
+      color: var(--muted);
+      font-size: 17px;
+      margin: 14px 0 0;
+    }
+
+    .clock-card {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .clock-label {
+      color: var(--muted);
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    #clock {
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    #date {
+      margin-top: 8px;
+      color: var(--muted);
+    }
+
+    .card {
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 22px;
+    }
+
+    .countdown-card {
+      background:
+        linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(236, 72, 153, 0.12)),
+        rgba(255, 255, 255, 0.9);
+    }
+
+    .countdown-subtitle {
+      color: var(--muted);
+      margin-top: -6px;
+      margin-bottom: 18px;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .countdown-box {
+      background: white;
+      border-radius: 22px;
+      padding: 22px 14px;
+      text-align: center;
+      border: 1px solid #eef2ff;
+      box-shadow: 0 12px 30px rgba(79, 70, 229, 0.1);
+    }
+
+    .countdown-box strong {
+      display: block;
+      font-size: 34px;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+
+    .countdown-box span {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .countdown-full {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: white;
+      color: #374151;
+      font-weight: 800;
+      text-align: center;
+      border: 1px solid #e5e7eb;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"],
+    input[type="date"] {
+      flex: 1;
+      min-width: 220px;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 16px;
+      outline: none;
+      background: white;
+      transition: 0.2s;
+    }
+
+    input[type="date"] {
+      max-width: 230px;
+      color: #374151;
+    }
+
+    input[type="text"]:focus,
+    input[type="date"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.14);
+    }
+
+    button {
+      border: none;
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 25px rgba(99, 102, 241, 0.25);
+    }
+
+    button.gray {
+      background: #eef2ff;
+      color: var(--primary-dark);
+    }
+
+    button.delete {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .hint {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    kbd {
+      background: white;
+      border: 1px solid #d1d5db;
+      border-bottom: 3px solid #d1d5db;
+      padding: 2px 7px;
+      border-radius: 7px;
+      font-size: 13px;
+      color: #374151;
+    }
+
+    .pending-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .pending-item {
+      background: white;
+      border: 1px solid #eef2ff;
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pending-title {
+      font-weight: 800;
+      word-break: break-word;
+    }
+
+    .pending-meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .badge.safe {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge.soon {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge.overdue {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .badge.no-date {
+      background: #eef2ff;
+      color: #3730a3;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .stat-box {
+      background: white;
+      border-radius: 20px;
+      padding: 18px;
+      border: 1px solid #eef2ff;
+      text-align: center;
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 28px;
+      margin-bottom: 5px;
+      color: var(--primary-dark);
+    }
+
+    .stat-box span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .progress-wrapper {
+      width: 100%;
+      height: 16px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 18px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--green), #84cc16);
+      transition: width 0.35s ease;
+    }
+
+    .task {
+      background: white;
+      border: 1px solid #eef2ff;
+      border-radius: 24px;
+      padding: 18px;
+      margin-top: 16px;
+      transition: 0.2s;
+    }
+
+    .task:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 35px rgba(15, 23, 42, 0.08);
+    }
+
+    .task.completed {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+
+    .task.overdue-task {
+      border-color: #fecaca;
+      background: #fff7f7;
+    }
+
+    .task-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .task-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 18px;
+      font-weight: 800;
+      word-break: break-word;
+    }
+
+    input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+
+    .task-title span.done,
+    .subtask.done label span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .deadline-line {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .deadline-line strong {
+      color: #374151;
+    }
+
+    .subtask-form {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .subtasks {
+      margin-top: 14px;
+    }
+
+    .subtask {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-top: 1px solid #f3f4f6;
+      padding: 11px 0;
+    }
+
+    .subtask label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      word-break: break-word;
+      flex: 1;
+    }
+
+    .mini-progress {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .mini-bar-wrapper {
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .mini-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--yellow), var(--green));
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 35px 10px;
+      background: white;
+      border-radius: 20px;
+      border: 1px dashed #c7d2fe;
+    }
+
+    @media (max-width: 800px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .countdown-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .hero-card h1 {
+        font-size: 34px;
+      }
+
+      input[type="date"] {
+        max-width: none;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .stats,
+      .countdown-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .task-header,
+      .pending-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .task-actions {
+        justify-content: flex-start;
+      }
+
+      #clock {
+        font-size: 32px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+
+    <section class="hero">
+      <div class="hero-card">
+        <h1>To-Do Tracker</h1>
+        <p>
+          Plan your work, break big tasks into smaller subtasks,
+          add deadlines, and track your 600-day goal.
+        </p>
+      </div>
+
+      <div class="clock-card hero-card">
+        <div class="clock-label">Current Time</div>
+        <div id="clock">--:--:--</div>
+        <div id="date">Loading date...</div>
+      </div>
+    </section>
+
+    <section class="card countdown-card">
+      <h2>600-Day Work Countdown</h2>
+
+      <p class="countdown-subtitle">
+        Time left to wrap up your work:
+      </p>
+
+      <div class="countdown-grid">
+        <div class="countdown-box">
+          <strong id="daysLeft">600</strong>
+          <span>Days</span>
+        </div>
+
+        <div class="countdown-box">
+          <strong id="hoursLeft">00</strong>
+          <span>Hours</span>
+        </div>
+
+        <div class="countdown-box">
+          <strong id="minutesLeft">00</strong>
+          <span>Minutes</span>
+        </div>
+
+        <div class="countdown-box">
+          <strong id="secondsLeft">00</strong>
+          <span>Seconds</span>
+        </div>
+      </div>
+
+      <div class="countdown-full" id="countdownFullText">
+        Calculating time left...
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Here are your pending tasks</h2>
+      <div id="pendingTasks" class="pending-list"></div>
+    </section>
+
+    <section class="card">
+      <h2>Add a New Task</h2>
+
+      <div class="form-row">
+        <input id="taskInput" type="text" placeholder="Example: Complete math assignment" />
+        <input id="deadlineInput" type="date" />
+        <button onclick="addTask()">Add Task</button>
+      </div>
+
+      <div class="hint">
+        Tip: Press <kbd>Enter</kbd> after typing a task to add it.
+        Press <kbd>Enter</kbd> inside a subtask input to add that subtask.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Your Progress</h2>
+
+      <div class="stats">
+        <div class="stat-box">
+          <strong id="totalTasks">0</strong>
+          <span>Total Tasks</span>
+        </div>
+
+        <div class="stat-box">
+          <strong id="completedTasks">0</strong>
+          <span>Completed Tasks</span>
+        </div>
+
+        <div class="stat-box">
+          <strong id="totalSubtasks">0</strong>
+          <span>Total Subtasks</span>
+        </div>
+
+        <div class="stat-box">
+          <strong id="progressPercent">0%</strong>
+          <span>Overall Progress</span>
+        </div>
+      </div>
+
+      <div class="progress-wrapper">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>All Tasks</h2>
+      <div id="taskList"></div>
+    </section>
+
+  </main>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem("todoTasksWithDeadlinesAndCountdown")) || [];
+
+    const countdownStartKey = "workCountdownStartDate";
+    const totalCountdownDays = 600;
+
+    function saveTasks() {
+      localStorage.setItem("todoTasksWithDeadlinesAndCountdown", JSON.stringify(tasks));
+    }
+
+    function updateClock() {
+      const now = new Date();
+
+      const time = now.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+
+      const date = now.toLocaleDateString([], {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric"
+      });
+
+      document.getElementById("clock").textContent = time;
+      document.getElementById("date").textContent = date;
+    }
+
+    function setupCountdownStartDate() {
+      let savedStartDate = localStorage.getItem(countdownStartKey);
+
+      if (!savedStartDate) {
+        const now = new Date();
+        localStorage.setItem(countdownStartKey, now.toISOString());
+        savedStartDate = now.toISOString();
+      }
+
+      return new Date(savedStartDate);
+    }
+
+    const countdownStartDate = setupCountdownStartDate();
+
+    function updateWorkCountdown() {
+      const now = new Date();
+
+      const deadlineDate = new Date(countdownStartDate);
+      deadlineDate.setDate(deadlineDate.getDate() + totalCountdownDays);
+
+      const timeLeft = deadlineDate - now;
+
+      if (timeLeft <= 0) {
+        document.getElementById("daysLeft").textContent = "0";
+        document.getElementById("hoursLeft").textContent = "00";
+        document.getElementById("minutesLeft").textContent = "00";
+        document.getElementById("secondsLeft").textContent = "00";
+
+        document.getElementById("countdownFullText").textContent =
+          "Time is up. Your 600-day work period has ended.";
+
+        return;
+      }
+
+      const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((timeLeft / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((timeLeft / (1000 * 60)) % 60);
+      const seconds = Math.floor((timeLeft / 1000) % 60);
+
+      document.getElementById("daysLeft").textContent = days;
+      document.getElementById("hoursLeft").textContent = String(hours).padStart(2, "0");
+      document.getElementById("minutesLeft").textContent = String(minutes).padStart(2, "0");
+      document.getElementById("secondsLeft").textContent = String(seconds).padStart(2, "0");
+
+      document.getElementById("countdownFullText").textContent =
+        `${days} days ${hours} hours ${minutes} minutes ${seconds} seconds left`;
+    }
+
+    function addTask() {
+      const taskInput = document.getElementById("taskInput");
+      const deadlineInput = document.getElementById("deadlineInput");
+
+      const taskTitle = taskInput.value.trim();
+      const deadline = deadlineInput.value;
+
+      if (taskTitle === "") {
+        alert("Please enter a task.");
+        return;
+      }
+
+      tasks.push({
+        id: Date.now(),
+        title: taskTitle,
+        deadline: deadline,
+        completed: false,
+        subtasks: []
+      });
+
+      taskInput.value = "";
+      deadlineInput.value = "";
+
+      saveTasks();
+      renderTasks();
+    }
+
+    function deleteTask(taskId) {
+      tasks = tasks.filter(task => task.id !== taskId);
+      saveTasks();
+      renderTasks();
+    }
+
+    function toggleTask(taskId) {
+      const task = tasks.find(task => task.id === taskId);
+
+      task.completed = !task.completed;
+
+      task.subtasks.forEach(subtask => {
+        subtask.completed = task.completed;
+      });
+
+      saveTasks();
+      renderTasks();
+    }
+
+    function addSubtask(taskId) {
+      const subtaskInput = document.getElementById("subtaskInput-" + taskId);
+      const subtaskTitle = subtaskInput.value.trim();
+
+      if (subtaskTitle === "") {
+        alert("Please enter a subtask.");
+        return;
+      }
+
+      const task = tasks.find(task => task.id === taskId);
+
+      task.subtasks.push({
+        id: Date.now(),
+        title: subtaskTitle,
+        completed: false
+      });
+
+      task.completed = false;
+      subtaskInput.value = "";
+
+      saveTasks();
+      renderTasks();
+    }
+
+    function deleteSubtask(taskId, subtaskId) {
+      const task = tasks.find(task => task.id === taskId);
+
+      task.subtasks = task.subtasks.filter(subtask => subtask.id !== subtaskId);
+
+      if (task.subtasks.length > 0) {
+        task.completed = task.subtasks.every(subtask => subtask.completed);
+      } else {
+        task.completed = false;
+      }
+
+      saveTasks();
+      renderTasks();
+    }
+
+    function toggleSubtask(taskId, subtaskId) {
+      const task = tasks.find(task => task.id === taskId);
+      const subtask = task.subtasks.find(subtask => subtask.id === subtaskId);
+
+      subtask.completed = !subtask.completed;
+
+      if (task.subtasks.length > 0) {
+        task.completed = task.subtasks.every(subtask => subtask.completed);
+      }
+
+      saveTasks();
+      renderTasks();
+    }
+
+    function getSubtaskProgress(task) {
+      if (task.subtasks.length === 0) {
+        return task.completed ? 100 : 0;
+      }
+
+      const completedSubtasks = task.subtasks.filter(subtask => subtask.completed).length;
+      return Math.round((completedSubtasks / task.subtasks.length) * 100);
+    }
+
+    function getTodayDateOnly() {
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      return now;
+    }
+
+    function getDeadlineDate(deadline) {
+      if (!deadline) return null;
+
+      const date = new Date(deadline + "T00:00:00");
+      date.setHours(0, 0, 0, 0);
+      return date;
+    }
+
+    function getDaysLeft(deadline) {
+      const deadlineDate = getDeadlineDate(deadline);
+
+      if (!deadlineDate) return null;
+
+      const today = getTodayDateOnly();
+      const diff = deadlineDate - today;
+
+      return Math.round(diff / (1000 * 60 * 60 * 24));
+    }
+
+    function formatDeadline(deadline) {
+      if (!deadline) {
+        return "No deadline";
+      }
+
+      const date = new Date(deadline + "T00:00:00");
+
+      return date.toLocaleDateString([], {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      });
+    }
+
+    function getDeadlineBadge(deadline, completed) {
+      if (completed) {
+        return `<span class="badge safe">Completed</span>`;
+      }
+
+      if (!deadline) {
+        return `<span class="badge no-date">No deadline</span>`;
+      }
+
+      const daysLeft = getDaysLeft(deadline);
+
+      if (daysLeft < 0) {
+        return `<span class="badge overdue">Overdue</span>`;
+      }
+
+      if (daysLeft === 0) {
+        return `<span class="badge soon">Due today</span>`;
+      }
+
+      if (daysLeft <= 2) {
+        return `<span class="badge soon">Due in ${daysLeft} day${daysLeft === 1 ? "" : "s"}</span>`;
+      }
+
+      return `<span class="badge safe">${daysLeft} days left</span>`;
+    }
+
+    function renderPendingTasks() {
+      const pendingTasksContainer = document.getElementById("pendingTasks");
+
+      const pendingTasks = tasks
+        .filter(task => !task.completed)
+        .sort((a, b) => {
+          if (!a.deadline && !b.deadline) return 0;
+          if (!a.deadline) return 1;
+          if (!b.deadline) return -1;
+          return new Date(a.deadline) - new Date(b.deadline);
+        });
+
+      pendingTasksContainer.innerHTML = "";
+
+      if (pendingTasks.length === 0) {
+        pendingTasksContainer.innerHTML = `
+          <div class="empty">
+            Nice work. You have no pending tasks right now.
+          </div>
+        `;
+        return;
+      }
+
+      pendingTasks.forEach(task => {
+        const item = document.createElement("div");
+        item.className = "pending-item";
+
+        item.innerHTML = `
+          <div>
+            <div class="pending-title">${escapeHtml(task.title)}</div>
+            <div class="pending-meta">Deadline: ${formatDeadline(task.deadline)}</div>
+          </div>
+
+          ${getDeadlineBadge(task.deadline, task.completed)}
+        `;
+
+        pendingTasksContainer.appendChild(item);
+      });
+    }
+
+    function updateProgress() {
+      const totalTasks = tasks.length;
+      const completedTasks = tasks.filter(task => task.completed).length;
+
+      const totalSubtasks = tasks.reduce((sum, task) => {
+        return sum + task.subtasks.length;
+      }, 0);
+
+      const completedSubtasks = tasks.reduce((sum, task) => {
+        return sum + task.subtasks.filter(subtask => subtask.completed).length;
+      }, 0);
+
+      const totalItems = totalTasks + totalSubtasks;
+      const completedItems = completedTasks + completedSubtasks;
+
+      let progress = 0;
+
+      if (totalItems > 0) {
+        progress = Math.round((completedItems / totalItems) * 100);
+      }
+
+      document.getElementById("totalTasks").textContent = totalTasks;
+      document.getElementById("completedTasks").textContent = completedTasks;
+      document.getElementById("totalSubtasks").textContent = totalSubtasks;
+      document.getElementById("progressPercent").textContent = progress + "%";
+      document.getElementById("progressBar").style.width = progress + "%";
+    }
+
+    function renderTasks() {
+      const taskList = document.getElementById("taskList");
+
+      taskList.innerHTML = "";
+
+      if (tasks.length === 0) {
+        taskList.innerHTML = `
+          <div class="empty">
+            No tasks yet. Add your first task above.
+          </div>
+        `;
+
+        renderPendingTasks();
+        updateProgress();
+        return;
+      }
+
+      tasks.forEach(task => {
+        const taskDiv = document.createElement("div");
+
+        const isOverdue = !task.completed && task.deadline && getDaysLeft(task.deadline) < 0;
+
+        taskDiv.className =
+          "task" +
+          (task.completed ? " completed" : "") +
+          (isOverdue ? " overdue-task" : "");
+
+        const subtaskProgress = getSubtaskProgress(task);
+
+        taskDiv.innerHTML = `
+          <div class="task-header">
+            <div>
+              <div class="task-title">
+                <input
+                  type="checkbox"
+                  ${task.completed ? "checked" : ""}
+                  onchange="toggleTask(${task.id})"
+                />
+
+                <span class="${task.completed ? "done" : ""}">
+                  ${escapeHtml(task.title)}
+                </span>
+              </div>
+
+              <div class="deadline-line">
+                <strong>Deadline:</strong>
+                ${formatDeadline(task.deadline)}
+                ${getDeadlineBadge(task.deadline, task.completed)}
+              </div>
+            </div>
+
+            <div class="task-actions">
+              <button class="delete" onclick="deleteTask(${task.id})">
+                Delete
+              </button>
+            </div>
+          </div>
+
+          <div class="mini-progress">
+            Subtask progress: ${subtaskProgress}%
+          </div>
+
+          <div class="mini-bar-wrapper">
+            <div class="mini-bar" style="width: ${subtaskProgress}%"></div>
+          </div>
+
+          <div class="subtask-form">
+            <input
+              id="subtaskInput-${task.id}"
+              type="text"
+              placeholder="Add a subtask, then press Enter"
+              onkeydown="handleSubtaskShortcut(event, ${task.id})"
+            />
+
+            <button class="gray" onclick="addSubtask(${task.id})">
+              Add Subtask
+            </button>
+          </div>
+
+          <div class="subtasks">
+            ${task.subtasks.map(subtask => `
+              <div class="subtask ${subtask.completed ? "done" : ""}">
+                <label>
+                  <input
+                    type="checkbox"
+                    ${subtask.completed ? "checked" : ""}
+                    onchange="toggleSubtask(${task.id}, ${subtask.id})"
+                  />
+
+                  <span>${escapeHtml(subtask.title)}</span>
+                </label>
+
+                <button
+                  class="delete"
+                  onclick="deleteSubtask(${task.id}, ${subtask.id})"
+                >
+                  Delete
+                </button>
+              </div>
+            `).join("")}
+          </div>
+        `;
+
+        taskList.appendChild(taskDiv);
+      });
+
+      renderPendingTasks();
+      updateProgress();
+    }
+
+    function handleSubtaskShortcut(event, taskId) {
+      if (event.key === "Enter") {
+        addSubtask(taskId);
+      }
+
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        addSubtask(taskId);
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    document.getElementById("taskInput").addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        addTask();
+      }
+    });
+
+    document.getElementById("deadlineInput").addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        addTask();
+      }
+    });
+
+    setInterval(updateClock, 1000);
+    setInterval(updateWorkCountdown, 1000);
+
+    updateClock();
+    updateWorkCountdown();
+    renderTasks();
+  </script>
+</body>
+</html>
